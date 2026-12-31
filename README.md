@@ -1,6 +1,6 @@
 # ManosabaMagic
 
-《魔法少女的魔女审判》的非官方粉丝作品，面向 Minecraft 1.21.1 / NeoForge。项目已停止维护，免费公开最后的开发快照，不提供正式发行包。
+《魔法少女的魔女审判》的非官方粉丝作品，面向 Minecraft 1.21.1 / NeoForge。项目已停止维护，此处为最后代码快照。
 
 模组实现了角色魔法、魔女因子、画中画和时间线等机制。绘画识别使用随源码附带的 ONNX 模型，训练与验证脚本见[绘画识别仓库](https://github.com/rubbish-picker/MC-ManosabaMagic-zedu-painting-public)。
 
