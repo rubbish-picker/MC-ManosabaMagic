@@ -1,0 +1,445 @@
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+    id 'net.neoforged.moddev' version '2.0.139'
+    id 'idea'
+}
+
+tasks.named('wrapper', Wrapper).configure {
+    // Define wrapper values here so as to not have to always do so when updating gradlew.properties.
+    // Switching this to Wrapper.DistributionType.ALL will download the full gradle sources that comes with
+    // documentation attached on cursor hover of gradle classes and methods. However, this comes with increased
+    // file size for Gradle. If you do switch this to ALL, run the Gradle wrapper task twice afterwards.
+    // (Verify by checking gradle/wrapper/gradle-wrapper.properties to see if distributionUrl now points to `-all`)
+    distributionType = Wrapper.DistributionType.BIN
+}
+
+version = mod_version
+group = mod_group_id
+
+repositories {
+    // Add here additional repositories if required by some of the dependencies below.
+    mavenCentral()
+    flatDir {
+        dirs 'run/mods'
+    }
+}
+
+base {
+    archivesName = mod_id
+}
+
+def ldLib2Artifact = 'ldlib2-neoforge-1.21.1-2.2.8-all'
+def sodiumArtifact = 'sodium-neoforge-0.6.13+mc1.21.1'
+
+// Mojang ships Java 21 to end users in 1.21.1, so mods should target Java 21.
+java.toolchain.languageVersion = JavaLanguageVersion.of(21)
+
+neoForge {
+    // Specify the version of NeoForge to use.
+    version = project.neo_version
+
+    parchment {
+        mappingsVersion = project.parchment_mappings_version
+        minecraftVersion = project.parchment_minecraft_version
+    }
+
+    // This line is optional. Access Transformers are automatically detected
+    // accessTransformers = project.files('src/main/resources/META-INF/accesstransformer.cfg')
+
+    // Default run configurations.
+    // These can be tweaked, removed, or duplicated as needed.
+    runs {
+        client {
+            client()
+
+            // Comma-separated list of namespaces to load gametests from. Empty = all namespaces.
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // Second client instance for multiplayer testing on the same machine.
+        // Run with: gradlew runClient2
+        client2 {
+            client()
+
+            // Use a separate run directory so the two clients don't fight over configs/logs/saves.
+            gameDirectory = project.file('run-client2')
+
+            // Give it a distinct offline identity.
+            programArguments.addAll '--username', 'DevClient2', '--uuid', '00000000-0000-0000-0000-000000000002'
+
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        hiroFullClient1 {
+            client()
+            gameDirectory = project.file('run')
+            programArguments.addAll '--username', 'DevClient1', '--uuid', '00000000-0000-0000-0000-000000000001'
+            programArguments.addAll '--quickPlayMultiplayer', 'localhost:25566'
+            programArguments.addAll '--width', '960', '--height', '540'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        hiroFullClient2 {
+            client()
+            gameDirectory = project.file('run-client2')
+            programArguments.addAll '--username', 'DevClient2', '--uuid', '00000000-0000-0000-0000-000000000002'
+            programArguments.addAll '--quickPlayMultiplayer', 'localhost:25566'
+            programArguments.addAll '--width', '960', '--height', '540'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        hiroPreview {
+            client()
+            gameDirectory = project.file('run-hiro-preview')
+            programArguments.addAll '--username', 'HiroPreview', '--uuid', '00000000-0000-0000-0000-000000000110'
+            programArguments.addAll '--width', providers.gradleProperty('hiroPreviewWidth').orElse('1209').get()
+            programArguments.addAll '--height', providers.gradleProperty('hiroPreviewHeight').orElse('666').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.hiro.preview', 'true'
+        }
+
+        magoPreview {
+            client()
+            gameDirectory = project.file('run-mago-preview')
+            programArguments.addAll '--username', 'MagoPreview', '--uuid', '00000000-0000-0000-0000-000000000120'
+            programArguments.addAll '--width', providers.gradleProperty('magoPreviewWidth').orElse('1209').get()
+            programArguments.addAll '--height', providers.gradleProperty('magoPreviewHeight').orElse('666').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.mago.preview', 'true'
+        }
+
+        cocoPipIrisProbe {
+            client()
+            gameDirectory = project.file('run-coco-pip-iris-probe')
+            programArguments.addAll '--username', 'CocoPipProbe', '--uuid', '00000000-0000-0000-0000-000000000130'
+            programArguments.addAll '--width', providers.gradleProperty('cocoPipProbeWidth').orElse('1280').get()
+            programArguments.addAll '--height', providers.gradleProperty('cocoPipProbeHeight').orElse('720').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.coco.pip.irisProbe', 'true'
+            systemProperty 'manosaba.coco.pip.irisDiagnostics', 'true'
+        }
+
+        emaKillerPaintVisualProbe {
+            client()
+            gameDirectory = project.file('run-ema-killer-paint-visual-probe')
+            programArguments.addAll '--username', 'EmaPaintProbe', '--uuid', '00000000-0000-0000-0000-000000000140'
+            programArguments.addAll '--width', providers.gradleProperty('emaPaintProbeWidth').orElse('1280').get()
+            programArguments.addAll '--height', providers.gradleProperty('emaPaintProbeHeight').orElse('720').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.ema.killerPaint.visualProbe', 'true'
+        }
+
+        nanokaHistoryVisualProbe {
+            client()
+            gameDirectory = project.file('run-nanoka-history-visual-probe')
+            programArguments.addAll '--username', 'NanokaProbe', '--uuid', '00000000-0000-0000-0000-000000000150'
+            programArguments.addAll '--width', providers.gradleProperty('nanokaHistoryProbeWidth').orElse('1280').get()
+            programArguments.addAll '--height', providers.gradleProperty('nanokaHistoryProbeHeight').orElse('720').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.nanoka.history.visualProbe', 'true'
+        }
+
+        noaPaintingHallucinationVisualProbe {
+            client()
+            gameDirectory = project.file('run-noa-painting-hallucination-visual-probe')
+            programArguments.addAll '--username', 'NoaPaintProbe', '--uuid', '00000000-0000-0000-0000-000000000160'
+            programArguments.addAll '--width', providers.gradleProperty('noaPaintingProbeWidth').orElse('1280').get()
+            programArguments.addAll '--height', providers.gradleProperty('noaPaintingProbeHeight').orElse('720').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.noa.paintingHallucination.visualProbe', 'true'
+        }
+
+        ananPuppetVisualProbe {
+            client()
+            gameDirectory = project.file('run-anan-puppet-visual-probe')
+            programArguments.addAll '--username', 'AnanPuppetProbe', '--uuid', '00000000-0000-0000-0000-000000000170'
+            programArguments.addAll '--width', providers.gradleProperty('ananPuppetProbeWidth').orElse('1280').get()
+            programArguments.addAll '--height', providers.gradleProperty('ananPuppetProbeHeight').orElse('720').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.anan.puppet.visualProbe', 'true'
+        }
+
+        witchFactorDeltaHintVisualProbe {
+            client()
+            gameDirectory = project.file('run-witchfactor-delta-hint-visual-probe')
+            programArguments.addAll '--username', 'WitchHintProbe', '--uuid', '00000000-0000-0000-0000-000000000180'
+            programArguments.addAll '--width', providers.gradleProperty('witchDeltaHintProbeWidth').orElse('1280').get()
+            programArguments.addAll '--height', providers.gradleProperty('witchDeltaHintProbeHeight').orElse('720').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.witchfactor.deltaHint.visualProbe', 'true'
+        }
+
+        miliaSwapVisualProbe {
+            client()
+            gameDirectory = project.file('run-milia-swap-visual-probe')
+            programArguments.addAll '--username', 'MiliaSwapProbe', '--uuid', '00000000-0000-0000-0000-000000000190'
+            programArguments.addAll '--width', providers.gradleProperty('miliaSwapProbeWidth').orElse('1280').get()
+            programArguments.addAll '--height', providers.gradleProperty('miliaSwapProbeHeight').orElse('720').get()
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+            systemProperty 'manosaba.milia.swap.visualProbe', 'true'
+        }
+
+        server {
+            server()
+            // Keep server world/config separate from client run directory to avoid session.lock conflicts.
+            gameDirectory = project.file('run-server')
+            programArgument '--nogui'
+            programArgument '--port'
+            programArgument '25566'
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        // This run config launches GameTestServer and runs all registered gametests, then exits.
+        // By default, the server will crash when no gametests are provided.
+        // The gametest system is also enabled by default for other run configs under the /test command.
+        gameTestServer {
+            type = "gameTestServer"
+            systemProperty 'neoforge.enabledGameTestNamespaces', project.mod_id
+        }
+
+        data {
+            data()
+
+            // example of overriding the workingDirectory set in configureEach above, uncomment if you want to use it
+            // gameDirectory = project.file('run-data')
+
+            // Specify the modid for data generation, where to output the resulting resource, and where to look for existing resources.
+            programArguments.addAll '--mod', project.mod_id, '--all', '--output', file('src/generated/resources/').getAbsolutePath(), '--existing', file('src/main/resources/').getAbsolutePath()
+        }
+
+        // applies to all the run configs above
+        configureEach {
+            // VS Code launches are managed by .vscode/launch.json. The Java debugger
+            // launch generated by ModDevGradle fails this dev classpath with duplicate modules.
+            ideName = ''
+
+            // Recommended logging data for a userdev environment
+            // The markers can be added/remove as needed separated by commas.
+            // "SCAN": For mods scan.
+            // "REGISTRIES": For firing of registry events.
+            // "REGISTRYDUMP": For getting the contents of all registries.
+            systemProperty 'forge.logging.markers', 'REGISTRIES'
+
+            // Recommended logging level for the console
+            // You can set various levels here.
+            // Please read: https://stackoverflow.com/questions/2031163/when-to-use-the-different-log-levels
+            logLevel = org.slf4j.event.Level.DEBUG
+
+            // Our NOA feature depends on a regular library (onnxruntime). In NeoForge's dev runs,
+            // regular libraries are not automatically exposed to mod modules unless present on the
+            // legacy classpath. We override the legacy classpath file to a patched one that includes
+            // onnxruntime, generated by tasks below.
+            systemProperty 'legacyClassPath.file', project.layout.buildDirectory.file("moddev/${name}LegacyClasspath.patched.txt").get().asFile.absolutePath
+        }
+    }
+
+    mods {
+        // define mod <-> source bindings
+        // these are used to tell the game which sources are for which mod
+        // multi mod projects should define one per mod
+        "${mod_id}" {
+            sourceSet(sourceSets.main)
+        }
+    }
+}
+
+tasks.named('runClient', JavaExec).configure {
+    debugOptions {
+        port = 5005
+    }
+}
+
+tasks.named('runClient2', JavaExec).configure {
+    debugOptions {
+        port = 5006
+    }
+}
+
+tasks.named('runServer', JavaExec).configure {
+    debugOptions {
+        port = 5007
+    }
+}
+
+// --- Dev run support: ensure onnxruntime is on the legacy classpath ---
+// In distribution, onnxruntime is embedded via jarJar. But in dev runs, mods load from classes, so we
+// also need to add it to the legacy classpath file consumed by ModLauncher.
+def resolveOnnxruntimeJar = {
+    def jar = configurations.runtimeClasspath.resolvedConfiguration.resolvedArtifacts
+            .collect { it.file }
+            .find { it != null && it.name.startsWith('onnxruntime-') && it.name.endsWith('.jar') }
+    if (jar == null) {
+        throw new GradleException('onnxruntime jar not found on runtimeClasspath')
+    }
+    return jar
+}
+
+def registerPatchLegacyClasspathTask = { String runName, String prepareTaskName, String runTaskName ->
+    def legacyFile = project.layout.buildDirectory.file("moddev/${runName}LegacyClasspath.txt")
+    def patchedFile = project.layout.buildDirectory.file("moddev/${runName}LegacyClasspath.patched.txt")
+
+    def taskName = "patch${runName.capitalize()}LegacyClasspath"
+    def patchTaskProvider = tasks.register(taskName) {
+        notCompatibleWithConfigurationCache('Patches ModLauncher legacy classpath file for dev runs.')
+        dependsOn tasks.named(prepareTaskName)
+        doLast {
+            def legacyPath = legacyFile.get().asFile
+            def outPath = patchedFile.get().asFile
+
+            if (!legacyPath.exists()) {
+                throw new GradleException("Legacy classpath file not found: ${legacyPath}")
+            }
+
+            def onnxJar = resolveOnnxruntimeJar()
+            def lines = legacyPath.readLines('UTF-8')
+            def hasOnnx = lines.any { it != null && it.contains('onnxruntime-') }
+
+            outPath.parentFile.mkdirs()
+            outPath.text = ''
+            lines.each { outPath << it << System.lineSeparator() }
+            if (!hasOnnx) {
+                outPath << onnxJar.absolutePath << System.lineSeparator()
+            }
+        }
+    }
+
+    // Important: IDE/VS Code launches often rely on the argfiles generated by prepare*Run.
+    // Those argfiles reference the patched legacy classpath path, so ensure the patched file
+    // exists immediately after prepare runs (even if the user does not invoke run* via Gradle).
+    tasks.named(prepareTaskName).configure {
+        finalizedBy(patchTaskProvider)
+    }
+
+    tasks.named(runTaskName).configure {
+        dependsOn patchTaskProvider
+    }
+}
+
+registerPatchLegacyClasspathTask('client', 'prepareClientRun', 'runClient')
+registerPatchLegacyClasspathTask('client2', 'prepareClient2Run', 'runClient2')
+registerPatchLegacyClasspathTask('hiroFullClient1', 'prepareHiroFullClient1Run', 'runHiroFullClient1')
+registerPatchLegacyClasspathTask('hiroFullClient2', 'prepareHiroFullClient2Run', 'runHiroFullClient2')
+registerPatchLegacyClasspathTask('hiroPreview', 'prepareHiroPreviewRun', 'runHiroPreview')
+registerPatchLegacyClasspathTask('magoPreview', 'prepareMagoPreviewRun', 'runMagoPreview')
+registerPatchLegacyClasspathTask('cocoPipIrisProbe', 'prepareCocoPipIrisProbeRun', 'runCocoPipIrisProbe')
+registerPatchLegacyClasspathTask('emaKillerPaintVisualProbe', 'prepareEmaKillerPaintVisualProbeRun', 'runEmaKillerPaintVisualProbe')
+registerPatchLegacyClasspathTask('nanokaHistoryVisualProbe', 'prepareNanokaHistoryVisualProbeRun', 'runNanokaHistoryVisualProbe')
+registerPatchLegacyClasspathTask('noaPaintingHallucinationVisualProbe', 'prepareNoaPaintingHallucinationVisualProbeRun', 'runNoaPaintingHallucinationVisualProbe')
+registerPatchLegacyClasspathTask('ananPuppetVisualProbe', 'prepareAnanPuppetVisualProbeRun', 'runAnanPuppetVisualProbe')
+registerPatchLegacyClasspathTask('witchFactorDeltaHintVisualProbe', 'prepareWitchFactorDeltaHintVisualProbeRun', 'runWitchFactorDeltaHintVisualProbe')
+registerPatchLegacyClasspathTask('miliaSwapVisualProbe', 'prepareMiliaSwapVisualProbeRun', 'runMiliaSwapVisualProbe')
+registerPatchLegacyClasspathTask('server', 'prepareServerRun', 'runServer')
+registerPatchLegacyClasspathTask('gameTestServer', 'prepareGameTestServerRun', 'runGameTestServer')
+registerPatchLegacyClasspathTask('data', 'prepareDataRun', 'runData')
+
+// Include resources generated by data generators.
+sourceSets.main.resources { srcDir 'src/generated/resources' }
+
+tasks.named('processResources', ProcessResources).configure {
+    from('LICENSE')
+    from('src/main/python') {
+        include 'anan_spell_service.py', 'noa_image_service.py'
+        into 'assets/manosabamagic/python'
+    }
+}
+
+// Sets up a dependency configuration called 'localRuntime'.
+// This configuration should be used instead of 'runtimeOnly' to declare
+// a dependency that will be present for runtime testing but that is
+// "optional", meaning it will not be pulled by dependents of this mod.
+configurations {
+    runtimeClasspath.extendsFrom localRuntime
+}
+
+dependencies {
+    // Example optional mod dependency with JEI
+    // The JEI API is declared for compile time use, while the full JEI artifact is used at runtime
+    // compileOnly "mezz.jei:jei-${mc_version}-common-api:${jei_version}"
+    // compileOnly "mezz.jei:jei-${mc_version}-neoforge-api:${jei_version}"
+    // We add the full version to localRuntime, not runtimeOnly, so that we do not publish a dependency on it
+    // localRuntime "mezz.jei:jei-${mc_version}-neoforge:${jei_version}"
+
+    // Example mod dependency using a mod jar from ./libs with a flat dir repository
+    // This maps to ./libs/coolmod-${mc_version}-${coolmod_version}.jar
+    // The group id is ignored when searching -- in this case, it is "blank"
+    // implementation "blank:coolmod-${mc_version}:${coolmod_version}"
+
+    // Example mod dependency using a file as dependency
+    // implementation files("libs/coolmod-${mc_version}-${coolmod_version}.jar")
+
+    // Example project dependency using a sister or child project:
+    // implementation project(":myproject")
+
+    // For more info:
+    // http://www.gradle.org/docs/current/userguide/artifact_dependencies_tutorial.html
+    // http://www.gradle.org/docs/current/userguide/dependency_management.html
+    // NOA: run ONNX inference in Java (no external python process)
+    implementation "com.microsoft.onnxruntime:onnxruntime:1.18.0"
+    // Ensure the dependency is bundled into the produced mod jar.
+    jarJar "com.microsoft.onnxruntime:onnxruntime:1.18.0"
+
+    implementation name: ldLib2Artifact
+    compileOnly name: sodiumArtifact
+    implementation "org.appliedenergistics.yoga:yoga:1.0.0"
+    implementation "dev.vfyjxf:taffy:1.1.4"
+}
+
+// This block of code expands all declared replace properties in the specified resource targets.
+// A missing property will result in an error. Properties are expanded using ${} Groovy notation.
+var generateModMetadata = tasks.register("generateModMetadata", ProcessResources) {
+    var replaceProperties = [
+            minecraft_version      : minecraft_version,
+            minecraft_version_range: minecraft_version_range,
+            neo_version            : neo_version,
+            loader_version_range   : loader_version_range,
+            mod_id                 : mod_id,
+            mod_name               : mod_name,
+            mod_license            : mod_license,
+            mod_version            : mod_version,
+    ]
+    inputs.properties replaceProperties
+    expand replaceProperties
+    from "src/main/templates"
+    into "build/generated/sources/modMetadata"
+}
+// Include the output of "generateModMetadata" as an input directory for the build
+// this works with both building through Gradle and the IDE.
+sourceSets.main.resources.srcDir generateModMetadata
+// To avoid having to run "generateModMetadata" manually, make it run on every project reload
+neoForge.ideSyncTask generateModMetadata
+
+// Example configuration to allow publishing using the maven-publish plugin
+publishing {
+    publications {
+        register('mavenJava', MavenPublication) {
+            from components.java
+        }
+    }
+    repositories {
+        maven {
+            url "file://${project.projectDir}/repo"
+        }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8' // Use the UTF-8 charset for Java compilation
+}
+
+// One-click watchdog server launcher for IntelliJ/Gradle tool window.
+tasks.register('watchdogServer', Exec) {
+    group = 'manosabamagic'
+    description = 'Start server/hiro-server-watchdog.bat (auto-restart on exit code 42)'
+    workingDir = project.projectDir
+    commandLine 'cmd', '/c', 'server\\hiro-server-watchdog.bat'
+    standardInput = System.in
+}
+
+// IDEA no longer automatically downloads sources/javadoc jars for dependencies, so we need to explicitly enable the behavior.
+idea {
+    module {
+        downloadSources = true
+        downloadJavadoc = true
+    }
+}

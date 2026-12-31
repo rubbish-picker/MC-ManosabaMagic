@@ -1,0 +1,23 @@
+{
+  "required": true,
+  "plugin": "com.rubbishpicker.manosabamagic.common.mixin.ManosabaMagicMixinPlugin",
+  "package": "com.rubbishpicker.manosabamagic.noa.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "ImmersivePaintingLocalImageMixin",
+    "ImmersivePaintingDenyScreenMixin",
+    "ImmersivePaintingEntityDenyInteractMixin",
+    "ImmersivePaintingItemDenyUseMixin",
+    "ImmersivePaintingRegisterClassifyMixin",
+    "ImmersivePaintingPayloadDenyMixin$PaintingEdit",
+    "ImmersivePaintingPayloadDenyMixin$PaintingDelete",
+    "ImmersivePaintingPayloadDenyMixin$PaintingRegister",
+    "ImmersivePaintingPayloadDenyMixin$ImageUpload"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}

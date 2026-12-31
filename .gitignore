@@ -1,0 +1,53 @@
+# eclipse
+bin
+*.launch
+.settings
+.metadata
+.classpath
+.project
+
+# idea
+out
+*.ipr
+*.iws
+*.iml
+.idea
+
+# gradle
+build
+.gradle
+
+# other
+eclipse
+run
+run-client2
+run-hiro-preview
+run-mago-preview
+run-server
+run-coco-pip-iris-probe
+run-ema-killer-paint-visual-probe
+run-nanoka-history-visual-probe
+run-noa-painting-hallucination-visual-probe
+run-anan-puppet-visual-probe
+run-witchfactor-delta-hint-visual-probe
+run-milia-swap-visual-probe
+runs
+run-data
+
+repo
+
+# github
+.github
+# vscode
+.vscode
+.eclipse
+.claude
+
+/reference
+/temp
+__pycache__/
+*.py[cod]
+*.backup
+.env
+/src/main/resources/assets/manosabamagic/texture/coco/coco_frame.png
+/src/main/resources/assets/manosabamagic/sounds/hiro/end_poem_reverse.*

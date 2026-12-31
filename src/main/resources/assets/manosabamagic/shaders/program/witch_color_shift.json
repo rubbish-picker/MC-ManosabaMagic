@@ -1,0 +1,35 @@
+{
+  "blend": {
+    "func": "add",
+    "srcrgb": "one",
+    "dstrgb": "zero"
+  },
+  "vertex": "screenquad",
+  "fragment": "manosabamagic:witch_color_shift",
+  "attributes": ["Position"],
+  "samplers": [
+    { "name": "DiffuseSampler" }
+  ],
+  "uniforms": [
+    { "name": "ProjMat", "type": "matrix4x4", "count": 16, "values": [1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0] },
+    { "name": "OutSize", "type": "float", "count": 2, "values": [1.0, 1.0] },
+    { "name": "ColorShiftStrength", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "DangerRedStrength", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "DangerRedWarmThreshold", "type": "float", "count": 1, "values": [0.08] },
+    { "name": "DangerRedSatThreshold", "type": "float", "count": 1, "values": [0.06] },
+    { "name": "WarmIgnoreThreshold", "type": "float", "count": 1, "values": [0.10] },
+    { "name": "WarmFullThreshold", "type": "float", "count": 1, "values": [0.28] },
+    { "name": "TorchCyanBoost", "type": "float", "count": 1, "values": [1.35] },
+    { "name": "DebugColorShiftMode", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "DebugColorShiftBoost", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "BreathStrength", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "BreathAmplitude", "type": "float", "count": 1, "values": [1.0] },
+    { "name": "WitchTime", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "GeometryBreak", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "MonoNoise", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "SnowNoiseStrength", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "MonoClear", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "WitchSeed", "type": "float", "count": 1, "values": [0.0] },
+    { "name": "FocusedParams", "type": "float", "count": 4, "values": [0.0, 0.0, 1.0, 0.0] }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "required": true,
+  "plugin": "com.rubbishpicker.manosabamagic.common.mixin.ManosabaMagicMixinPlugin",
+  "package": "com.rubbishpicker.manosabamagic.common.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "EntitySharedFlagAccessor",
+    "HannaFallingBlockEntityCollisionMixin",
+    "HannaFallingBlockLandingPosMixin",
+    "NoaIllusionBlockDestroySpeedMixin",
+    "WorldGitBlockEntityMixin",
+    "WorldGitLevelChunkMixin",
+    "WorldGitLevelSetBlockMixin"
+  ],
+  "client": [
+    "MinecraftMainTargetAccessor",
+    "LevelRendererDisableOutlinesInPipMixin",
+    "LevelRendererCocoPipTerrainTraceMixin",
+    "SodiumWorldRendererCocoPipTraceMixin",
+    "SodiumDefaultChunkRendererOffscreenPipMixin",
+    "NoaIllusionBlockRenderMixin",
+    "PostChainPassesAccessor"
+  ],
+  "injectors": {
+    "defaultRequire": 1
+  },
+  "overwrites": {
+    "requireAnnotations": true
+  }
+}
